@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "predict_diagnosis"
+version = "0.0.1"
+description = "Курсовая работа: консольная система поддержки принятия диагностических решений по формализованному анамнезу (AHP + взвешенная метрика Манхэттена)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Колачева Анна Ильинична", email = "annajelonze@gmail.com" },
+]
+
+dependencies = [
+    "numpy>=1.20.0",
+    "matplotlib>=3.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/annajelonze-coder/predict_diagnosis"
+Repository = "https://github.com/annajelonze-coder/predict_diagnosis"
+Issues = "https://github.com/annajelonze-coder/predict_diagnosis/issues"
+
+[tool.setuptools]
+packages = ["predict_diagnosis"]
+script-files = ["bin/predict_diagnosis"]

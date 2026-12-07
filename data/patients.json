@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Иванов И.И.",
+    "age": 25,
+    "symptoms": {
+      "temperature": 3,
+      "chest_pain": 0,
+      "sore_throat": 2,
+      "cough": 0,
+      "runny_nose": 1
+    }
+  },
+  {
+    "name": "Мивстахов П.О.",
+    "age": 42,
+    "symptoms": {
+      "temperature": 1,
+      "chest_pain": 0,
+      "sore_throat": 2,
+      "cough": 1,
+      "runny_nose": 3
+    }
+  },
+  {
+    "name": "Зыкова Е.Ю.",
+    "age": 33,
+    "symptoms": {
+      "temperature": 2,
+      "chest_pain": 2,
+      "sore_throat": 0,
+      "cough": 3,
+      "runny_nose": 0
+    }
+  },
+  {
+    "name": "Арбелян П.И",
+    "age": 33,
+    "symptoms": {
+      "temperature": 3,
+      "chest_pain": 3,
+      "sore_throat": 0,
+      "cough": 2,
+      "runny_nose": 0
+    }
+  },
+  {
+    "name": "Смирнов А.В.",
+    "age": 34,
+    "symptoms": {
+      "temperature": 3,
+      "chest_pain": 0,
+      "sore_throat": 1,
+      "cough": 2,
+      "runny_nose": 0
+    }
+  }
+]
