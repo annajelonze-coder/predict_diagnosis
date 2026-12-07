@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Корректный Пациент",
+    "age": 30,
+    "symptoms": {
+      "temperature": 3,
+      "sore_throat": 2
+    }
+  },
+  {
+    "name": "Ошибка Шкалы",
+    "age": 40,
+    "symptoms": {
+      "temperature": 7
+    }
+  },
+  {
+    "name": "Ошибка Типа",
+    "age": 25,
+    "symptoms": {
+      "cough": "сильный"
+    }
+  },
+  {
+    "name": "Лишний Симптом",
+    "age": 33,
+    "symptoms": {
+      "temperature": 1,
+      "headache": 2
+    }
+  }
+]
