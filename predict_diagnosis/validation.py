@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 
 """
-Модуль validation.py: нормализация и валидация признаков анамнеза
+Модуль validation.py: нормализация и валидация признаков анамнеза.
 
 Проверяет структуру записей пациентов, типы и диапазоны значений
 (четырёхбалльная шкала 0–3), подставляет значения по умолчанию для
 отсутствующих симптомов и отбраковывает некорректные записи.
 """
 
-from .constants import SYMPTOMS, MIN_SCORE, MAX_SCORE
+from .constants import *
 
 # Максимально допустимый возраст пациента (лет)
 MAX_AGE = 120
@@ -34,12 +34,13 @@ def normalize_symptoms(raw_symptoms, patient_name="пациент"):
     normalized = {}
     for symptom in SYMPTOMS:
         value = raw_symptoms.get(symptom, 0)
-        if type(value) not in (int, float):
+        # bool — подкласс int, но логическое значение баллом быть не может
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(
                 f"{patient_name}: значение '{symptom}' должно быть числом "
                 f"{MIN_SCORE}–{MAX_SCORE} (получено {value!r})."
             )
-        if type(value) == float and not value.is_integer():
+        if isinstance(value, float) and not value.is_integer():
             raise ValueError(
                 f"{patient_name}: значение '{symptom}' должно быть целым баллом "
                 f"{MIN_SCORE}–{MAX_SCORE} (получено {value!r})."
@@ -78,7 +79,8 @@ def validate_patient(record):
     symptoms = normalize_symptoms(record.get("symptoms"), name)
 
     warnings = []
-    for key in record.get("symptoms", {}):
+    raw_symptoms = record.get("symptoms") or {}
+    for key in raw_symptoms:
         if key not in SYMPTOMS:
             warnings.append(f"{name}: неизвестный симптом '{key}' проигнорирован.")
 
@@ -90,9 +92,9 @@ def validate_patient(record):
 
 def validate_patients(data):
     """
-    Валидирует весь список записей, загруженных из JSON-файла
+    Валидирует весь список записей, загруженных из JSON-файла.
 
-    Некорректные записи пропускаются с описанием причины, корректные -
+    Некорректные записи пропускаются с описанием причины, корректные —
     нормализуются, чтобы вычисления работали с чистыми данными.
 
     :param data: результат json.load (ожидается список словарей)
@@ -115,5 +117,3 @@ def validate_patients(data):
     return patients, problems
 
 
-if __name__ == '__main__':
-    pass

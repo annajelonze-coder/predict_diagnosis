@@ -1,31 +1,30 @@
 @echo off
 chcp 65001 >nul
-rem Демонстрационные сценарии работы Predict Diagnosis.
-rem Запускать из корня проекта: tests\test_script.bat
+rem Демонстрационные сценарии. Запускать из корня проекта после py -m pip install .
 
-echo Тест 1: справка по командам
-python bin\predict_diagnosis --help
-
-echo.
-echo Тест 2: анализ выборки по умолчанию (data/patients.json)
-python bin\predict_diagnosis
+echo 1. Проверка справки
+predict_diagnosis --help
+if errorlevel 1 exit /b 1
 
 echo.
-echo Тест 3: анализ тестовой выборки (tests/data.json)
-python bin\predict_diagnosis tests\data.json
+echo 2. Запуск стандартного файла tests/patients.json
+predict_diagnosis
+if errorlevel 1 exit /b 1
 
 echo.
-echo Тест 4: демонстрация валидации (tests/invalid_patients.json)
-python bin\predict_diagnosis tests\invalid_patients.json
+echo 3. Проверка файла с некорректными записями
+predict_diagnosis tests\invalid_patients.json
+if errorlevel 1 exit /b 1
 
 echo.
-echo Тест 5: отчёт и графики (output/)
-python bin\predict_diagnosis tests\data.json --report output\report.txt --plots output\plots
+echo 4. Формирование отчёта и графиков
+predict_diagnosis tests\patients.json --report output\report.txt --plots output\plots
+if errorlevel 1 exit /b 1
 
 echo.
-echo Тест 6: unit-тесты (unittest)
-python -m unittest discover -s tests -v
+echo 5. Запуск unit-тестов
+py -m unittest discover -s tests -v
+if errorlevel 1 exit /b 1
 
-echo.
-echo Все тесты завершены!
+echo Все сценарии выполнены успешно.
 pause
