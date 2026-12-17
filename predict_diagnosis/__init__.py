@@ -3,5 +3,6 @@
 from .constants import *
 from .functions import *
 from .validation import *
+from .report import *
 
-__version__ = "0.0.2"
+__version__ = "0.0.3"

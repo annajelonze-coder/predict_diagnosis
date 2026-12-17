@@ -38,6 +38,20 @@ py -m venv .venv
 py -m pip install --upgrade pip
 py -m pip install .
 ```
+## Установка из ZIP-архива
+
+Если вы скачали архив проекта вместо клонирования репозитория:
+
+1. Распакуйте архив в любую директорию
+2. Откройте терминал в распакованной папке
+3. Выполните:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install .
+```
 
 ## Тестирование и демонстрация работы программы
 
@@ -61,16 +75,16 @@ make test
 predict_diagnosis --help
 ```
 
-**Запуск на стандартном наборе данных (`patients.json`):**
+**Запуск с файлом данных:**
 
 ```bash
-predict_diagnosis
+predict_diagnosis patients.json
 ```
 
 **Проверка обработки некорректных данных:**
 
 ```bash
-predict_diagnosis tests/invalid_patients.json
+predict_diagnosis invalid_patients.json
 ```
 
 ## Отчёты и графики

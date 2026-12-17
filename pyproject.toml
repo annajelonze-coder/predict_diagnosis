@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "predict_diagnosis"
-version = "0.0.2"
+version = "0.0.3"
 description = "Консольная система поддержки принятия диагностических решений на основе AHP и взвешенной метрики Манхэттена"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -22,5 +22,3 @@ Issues = "https://github.com/annajelonze-coder/predict_diagnosis/issues"
 packages = ["predict_diagnosis"]
 script-files = ["bin/predict_diagnosis"]
 
-[tool.setuptools.data-files]
-tests = ["tests/patients.json"]

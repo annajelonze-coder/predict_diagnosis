@@ -7,19 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from predict_diagnosis import *
-
-
-def default_data_path():
-    """Находит стандартный patients.json в репозитории или установленном окружении."""
-    candidates = (
-        Path.cwd() / "tests" / DEFAULT_DATA_FILE,
-        Path(__file__).resolve().parent.parent / "tests" / DEFAULT_DATA_FILE,
-    )
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return candidates[0]
+import predict_diagnosis
 
 
 def load_patients(file):
@@ -35,119 +23,30 @@ def load_patients(file):
         raise SystemExit(1)
 
 
-def format_patient_report(patient, results):
-    """Формирует текстовый блок результатов по одному пациенту."""
-    lines = [
-        f"Пациент: {patient.get('name', 'Не указан')}, {patient.get('age', '?')} лет",
-        "",
-        "Результаты:",
-        f"{'Заболевание':<20} | {'Балл':<8} | {'Вероятность'}",
-    ]
-    for name, score, probability in results:
-        lines.append(f"{name:<20} | {score:<8.2f} | {probability * 100:.1f}%")
-    lines.extend(["", f"Наиболее вероятный диагноз: {results[0][0]}", ""])
-    return "\n".join(lines)
-
-
-def build_text_report(source_file, weights, cr, is_consistent, patient_reports):
-    """Собирает полный текстовый отчёт."""
-    status = "согласована" if is_consistent else "требует проверки"
-    lines = [
-        "ПРОГРАММА ДИАГНОСТИКИ",
-        f"Загрузка данных из файла: {source_file}",
-        f"Матрица симптомов: CR={cr:.3f} ({status})",
-        "",
-        "Веса признаков (AHP):",
-    ]
-    lines.extend(f"  {symptom:<15} {weight:.3f}" for symptom, weight in zip(SYMPTOMS, weights))
-    lines.append("")
-    lines.extend(patient_reports)
-    return "\n".join(lines)
-
-
-def save_text_report(report_text, path):
-    """Сохраняет отчёт, предварительно создавая родительские каталоги."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(report_text, encoding="utf-8")
-    return path
-
-
-def _get_pyplot():
-    """Импортирует matplotlib с неинтерактивным backend."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    return plt
-
-
-def plot_ahp(pairwise_matrix, weights, path, symptoms=SYMPTOMS):
-    """Сохраняет визуализацию матрицы парных сравнений и весов AHP."""
-    plt = _get_pyplot()
-    fig, (ax_matrix, ax_weights) = plt.subplots(1, 2, figsize=(12, 5))
-    image = ax_matrix.imshow(pairwise_matrix, cmap="YlOrRd")
-    ax_matrix.set_xticks(range(len(symptoms)), labels=symptoms, rotation=45, ha="right")
-    ax_matrix.set_yticks(range(len(symptoms)), labels=symptoms)
-    ax_matrix.set_title("Матрица парных сравнений")
-    for i in range(pairwise_matrix.shape[0]):
-        for j in range(pairwise_matrix.shape[1]):
-            ax_matrix.text(j, i, f"{pairwise_matrix[i, j]:.2f}", ha="center", va="center", fontsize=8)
-    fig.colorbar(image, ax=ax_matrix, shrink=0.8)
-    bars = ax_weights.bar(symptoms, weights, color="steelblue")
-    ax_weights.set_title("Веса признаков (AHP)")
-    ax_weights.set_ylabel("Вес")
-    ax_weights.set_ylim(0, max(weights) * 1.2)
-    ax_weights.tick_params(axis="x", rotation=45)
-    for bar, weight in zip(bars, weights):
-        ax_weights.text(bar.get_x() + bar.get_width() / 2, bar.get_height(), f"{weight:.3f}", ha="center", va="bottom", fontsize=9)
-    fig.suptitle("Метод анализа иерархий: оценка значимости признаков")
-    fig.tight_layout()
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
-def plot_probabilities(patient_name, results, path):
-    """Сохраняет диаграмму вероятностей диагнозов пациента."""
-    plt = _get_pyplot()
-    names = [name for name, _, _ in results][::-1]
-    probabilities = [probability * 100 for _, _, probability in results][::-1]
-    colors = ["steelblue"] * len(names)
-    colors[-1] = "indianred"
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    bars = ax.barh(names, probabilities, color=colors)
-    ax.set_xlabel("Вероятность, %")
-    ax.set_xlim(0, max(probabilities) * 1.25)
-    ax.set_title(f"Вероятности диагнозов — {patient_name}")
-    for bar, probability in zip(bars, probabilities):
-        ax.text(bar.get_width() + 0.5, bar.get_y() + bar.get_height() / 2, f"{probability:.1f}%", va="center", fontsize=9)
-    fig.tight_layout()
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
 
 if __name__ == "__main__":
     """Запускает обработку анамнезов и формирование результатов."""
     parser = argparse.ArgumentParser(
         description="Система поддержки принятия диагностических решений на основе AHP и метрики Манхэттена"
     )
-    parser.add_argument("data_file", nargs="?", default=None, help="Путь к JSON-файлу; по умолчанию tests/patients.json")
+    parser.add_argument("data_file", nargs="?", default=None, help="Путь к JSON-файлу с анамнезами")
     parser.add_argument("--report", metavar="PATH", help="Сохранить текстовый отчёт")
     parser.add_argument("--plots", metavar="DIR", help="Сохранить графики в каталог")
     args = parser.parse_args()
 
-    target_file = Path(args.data_file) if args.data_file else default_data_path()
+    if args.data_file is None:
+        print("Predict Diagnosis — система поддержки принятия диагностических решений.")
+        print("Использует метод анализа иерархий (AHP) и взвешенную метрику Манхэттена.")
+        print("Вызов: predict_diagnosis <файл.json> [--report PATH] [--plots DIR]")
+        raise SystemExit(0)
+
+    target_file = Path(args.data_file)
     print("ПРОГРАММА ДИАГНОСТИКИ")
     print(f"Загрузка данных из файла: {target_file}")
     raw_data = load_patients(target_file)
     try:
-        patients, problems = validate_patients(raw_data)
+        patients, problems = predict_diagnosis.validate_patients(raw_data)
+
     except ValueError as error:
         print(f"Ошибка: {error}")
         raise SystemExit(1)
@@ -157,26 +56,26 @@ if __name__ == "__main__":
         print("Ошибка: в файле нет корректных записей пациентов.")
         raise SystemExit(1)
 
-    weights, cr, is_consistent = calculate_ahp_weights(PAIRWISE_MATRIX)
+    weights, cr, is_consistent = predict_diagnosis.calculate_ahp_weights(predict_diagnosis.PAIRWISE_MATRIX)
     status = "согласована" if is_consistent else "требует проверки"
     print(f"Матрица симптомов: CR={cr:.3f} ({status})\n")
     patient_reports = []
     for patient in patients:
-        vector = np.array([patient["symptoms"].get(symptom, 0) for symptom in SYMPTOMS])
-        raw_scores = predict(vector, DISEASE_SYMPTOM_MATRIX, weights)
+        vector = np.array([patient["symptoms"].get(symptom, 0) for symptom in predict_diagnosis.SYMPTOMS])
+        raw_scores = predict_diagnosis.predict(vector, predict_diagnosis.DISEASE_SYMPTOM_MATRIX, weights)
         total = raw_scores.sum()
-        probabilities = raw_scores / total if total > 0 else np.zeros(len(DISEASES))
-        results = [(DISEASES[i], raw_scores[i], probabilities[i]) for i in range(len(DISEASES))]
+        probabilities = raw_scores / total if total > 0 else np.zeros(len(predict_diagnosis.DISEASES))
+        results = [(predict_diagnosis.DISEASES[i], raw_scores[i], probabilities[i]) for i in range(len(predict_diagnosis.DISEASES))]
         results.sort(key=lambda item: item[1], reverse=True)
-        block = format_patient_report(patient, results)
+        block = predict_diagnosis.format_patient_report(patient, results)
         print(block)
         patient_reports.append(block)
         if args.plots:
-            plot_probabilities(patient.get("name", "Не указан"), results, Path(args.plots) / f"patient_{len(patient_reports)}.png")
+            predict_diagnosis.plot_probabilities(patient.get("name", "Не указан"), results, Path(args.plots) / f"patient_{len(patient_reports)}.png")
 
     if args.report:
-        saved = save_text_report(build_text_report(target_file, weights, cr, is_consistent, patient_reports), args.report)
+        saved = predict_diagnosis.save_text_report(predict_diagnosis.build_text_report(target_file, weights, cr, is_consistent, patient_reports), args.report)
         print(f"Отчёт сохранён: {saved}")
     if args.plots:
-        plot_ahp(PAIRWISE_MATRIX, weights, Path(args.plots) / "ahp_weights.png")
+        predict_diagnosis.plot_ahp(predict_diagnosis.PAIRWISE_MATRIX, weights, Path(args.plots) / "ahp_weights.png")
         print(f"Графики сохранены в каталог: {Path(args.plots)}")

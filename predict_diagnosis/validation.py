@@ -28,19 +28,18 @@ def normalize_symptoms(raw_symptoms, patient_name="пациент"):
     """
     if raw_symptoms is None:
         raw_symptoms = {}
-    if not isinstance(raw_symptoms, dict):
+    if type(raw_symptoms) is not dict:
         raise ValueError(f"{patient_name}: поле 'symptoms' должно быть объектом (словарём).")
 
     normalized = {}
     for symptom in SYMPTOMS:
         value = raw_symptoms.get(symptom, 0)
-        # bool — подкласс int, но логическое значение баллом быть не может
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if type(value) is bool or type(value) not in (int, float):
             raise ValueError(
                 f"{patient_name}: значение '{symptom}' должно быть числом "
                 f"{MIN_SCORE}–{MAX_SCORE} (получено {value!r})."
             )
-        if isinstance(value, float) and not value.is_integer():
+        if type(value) is float and not value.is_integer():
             raise ValueError(
                 f"{patient_name}: значение '{symptom}' должно быть целым баллом "
                 f"{MIN_SCORE}–{MAX_SCORE} (получено {value!r})."
@@ -64,16 +63,16 @@ def validate_patient(record):
              и список предупреждений (например, о неизвестных симптомах)
     :raises ValueError: если запись структурно некорректна
     """
-    if not isinstance(record, dict):
+    if type(record) is not dict:
         raise ValueError("запись пациента должна быть JSON-объектом (словарём).")
 
     name = record.get("name", "Не указан")
-    if not isinstance(name, str) or not name.strip():
+    if type(name) is not str or not name.strip():
         raise ValueError("поле 'name' должно быть непустой строкой.")
 
     age = record.get("age")
     if age is not None:
-        if isinstance(age, bool) or not isinstance(age, int) or not 0 <= age <= MAX_AGE:
+        if type(age) is bool or type(age) is not int or not 0 <= age <= MAX_AGE:
             raise ValueError(f"{name}: поле 'age' должно быть целым числом 0–{MAX_AGE}.")
 
     symptoms = normalize_symptoms(record.get("symptoms"), name)
@@ -102,7 +101,7 @@ def validate_patients(data):
              и список текстовых описаний ошибок и предупреждений
     :raises ValueError: если корневая структура JSON не является списком
     """
-    if not isinstance(data, list):
+    if type(data) is not list:
         raise ValueError("корневой элемент JSON должен быть массивом пациентов.")
 
     patients, problems = [], []
